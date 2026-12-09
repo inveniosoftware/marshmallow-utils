@@ -25,17 +25,10 @@ class FieldPermissionsMixin:
 
     @pre_load
     def _permissions_filter_load(self, data, **kwargs):
-        if "field_permission_check" in self.context:
-            warn(
-                "using self.context for field_permission_check is deprecated, use marshmallow_utils.context:context_schema for it.",
-                DeprecationWarning,
-            )
-            field_permission_check = self.context.get("field_permission_check")
-        else:
-            try:
-                field_permission_check = context_schema.get()["field_permission_check"]
-            except LookupError:
-                field_permission_check = False
+        try:
+            field_permission_check = context_schema.get()["field_permission_check"]
+        except LookupError:
+            field_permission_check = False
 
         if field_permission_check:
             for k in self.field_load_permissions:
@@ -48,17 +41,10 @@ class FieldPermissionsMixin:
 
     @post_dump
     def _permissions_filter_dump(self, data, **kwargs):
-        if "field_permission_check" in self.context:
-            warn(
-                "using self.context for field_permission_check is deprecated, use marshmallow_utils.context:context_schema for it.",
-                DeprecationWarning,
-            )
-            field_permission_check = self.context.get("field_permission_check")
-        else:
-            try:
-                field_permission_check = context_schema.get()["field_permission_check"]
-            except LookupError:
-                field_permission_check = False
+        try:
+            field_permission_check = context_schema.get()["field_permission_check"]
+        except LookupError:
+            field_permission_check = False
 
         if field_permission_check:
             # Initialize permissions cache to avoid to re-compute permissions that are repeated
