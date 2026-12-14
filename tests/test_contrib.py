@@ -1,4 +1,5 @@
 # SPDX-FileCopyrightText: 2016-2020 CERN.
+# SPDX-FileCopyrightText: 2026 Graz University of Technology.
 # SPDX-License-Identifier: MIT
 
 """Test the marshmallow contrib."""
@@ -9,12 +10,12 @@ from marshmallow import Schema, ValidationError
 from marshmallow_utils.fields import Function, Method
 
 
-def serialize_foo(obj, context):
-    return {"serialize_args": {"obj": 1, "context": 2}}
+def serialize_foo(obj):
+    return {"serialize_args": {"obj": 1}}
 
 
-def deserialize_foo(value, context, data):
-    return {"deserialize_args": {"value": 3, "context": 4, "data": 5}}
+def deserialize_foo(value, data):
+    return {"deserialize_args": {"value": 3, "data": 5}}
 
 
 class MySchema(Schema):
@@ -22,14 +23,12 @@ class MySchema(Schema):
 
 
 def test_contrib_function_field_dump():
-    assert MySchema().dump({"f": 12123}) == {
-        "f": {"serialize_args": {"context": 2, "obj": 1}}
-    }
+    assert MySchema().dump({"f": 12123}) == {"f": {"serialize_args": {"obj": 1}}}
 
 
 def test_contrib_function_field_load():
     assert MySchema().load({"f": 12123}) == {
-        "f": {"deserialize_args": {"value": 3, "context": 4, "data": 5}}
+        "f": {"deserialize_args": {"value": 3, "data": 5}}
     }
 
 

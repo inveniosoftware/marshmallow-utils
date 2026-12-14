@@ -23,8 +23,9 @@ class Links(fields.Field):
         factory = context_schema.get().get("links_factory", None)
         namespace = context_schema.get().get("links_namespace", None)
         schema = factory.get_schema(namespace) if factory else None
+
         if schema:
-            return schema.dump(obj, context=context_schema.get())
+            return schema.dump(obj)
         else:
             return {}
 
@@ -58,7 +59,6 @@ class Link(fields.Field):
         field_permission_check = context_schema.get().get(
             "field_permission_check", False
         )
-
         if field_permission_check and self.permission:
             if not field_permission_check(self.permission):
                 return missing

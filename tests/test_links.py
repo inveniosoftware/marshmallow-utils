@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2020 CERN.
 # SPDX-FileCopyrightText: 2020 Northwestern University.
-# SPDX-FileCopyrightText: 2025 Graz University of Technology.
+# SPDX-FileCopyrightText: 2025-2026 Graz University of Technology.
 # SPDX-License-Identifier: MIT
 
 """Test LinksStore."""
@@ -46,8 +46,10 @@ def my_schema():
         links = fields.Links()
 
     factory = LinksFactory(host="localhost", config={"search": LinksSchema})
+    context = {"links_factory": factory, "links_namespace": "search"}
+    context_schema.set(context)
 
-    return MySchema(context={"links_factory": factory, "links_namespace": "search"})
+    return MySchema()
 
 
 def test_links_context(field_permission_check):
@@ -77,9 +79,11 @@ def test_links_context(field_permission_check):
         "links_namespace": "item",
         "field_permission_check": lambda o: True,  # allows anything
     }
-    assert {"links": {"self": "https://localhost/1/?pid=1"}} == EntitySchema(
-        context=context
-    ).dump({"pid": 1})
+    context_schema.set(context)
+
+    assert {"links": {"self": "https://localhost/1/?pid=1"}} == EntitySchema().dump(
+        {"pid": 1}
+    )
 
     # Test: Create links with other config during dumping
     f = LinksFactory(host="localhost", config={"item": ItemLinkSchema2})
@@ -88,9 +92,11 @@ def test_links_context(field_permission_check):
         "links_namespace": "item",
         "field_permission_check": lambda o: True,  # allows anything
     }
-    assert {"links": {"self": "https://localhost/2/?pid=1"}} == EntitySchema(
-        context=context
-    ).dump({"pid": 1})
+    context_schema.set(context)
+
+    assert {"links": {"self": "https://localhost/2/?pid=1"}} == EntitySchema().dump(
+        {"pid": 1}
+    )
 
 
 def test_params_expansion(my_schema):
@@ -106,34 +112,25 @@ def test_params_expansion(my_schema):
 
 def test_unknown_namespace(my_schema):
     """Test unknown namespace."""
-    my_schema.context["links_namespace"] = "unknown"
+    context_schema.set({"links_namespace": "unknown"})
     assert my_schema.dump({})["links"] == {}
-
-
-def test_permission_context(my_schema):
-    """Test permission checks."""
-    context_schema.set({"field_permission_check": lambda a: a != "admin"})
-    links = my_schema.dump({})["links"]
-    assert "self" in links
-    assert "publish" not in links
-
-    context_schema.set({"field_permission_check": lambda a: True})
-    links = my_schema.dump({})["links"]
-    assert "self" in links
-    assert "publish" in links
 
 
 def test_permission(my_schema):
     """Test permission checks."""
-    my_schema.context["field_permission_check"] = lambda a: a != "admin"
-    with pytest.warns(DeprecationWarning):
-        links = my_schema.dump({})["links"]
+    context = context_schema.get()
+    context["field_permission_check"] = lambda a: a != "admin"
+    context_schema.set(context)
+
+    links = my_schema.dump({})["links"]
     assert "self" in links
     assert "publish" not in links
 
-    my_schema.context["field_permission_check"] = lambda a: True
-    with pytest.warns(DeprecationWarning):
-        links = my_schema.dump({})["links"]
+    context = context_schema.get()
+    context["field_permission_check"] = lambda a: True
+    context_schema.set(context)
+
+    links = my_schema.dump({})["links"]
     assert "self" in links
     assert "publish" in links
 
