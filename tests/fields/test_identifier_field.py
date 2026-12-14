@@ -1,4 +1,5 @@
 # SPDX-FileCopyrightText: 2021 CERN.
+# SPDX-FileCopyrightText: 2026 Graz University of Technology.
 # SPDX-License-Identifier: MIT
 
 """Tests for marshmallow Identifiers field."""
@@ -14,7 +15,7 @@ from marshmallow_utils.fields import IdentifierSet
 from marshmallow_utils.schemas import IdentifierSchema
 
 
-class TestSchema(Schema):
+class SchemaTest(Schema):
     allowed_schemes = {
         "orcid": {"label": "ORCID", "validator": idutils.is_orcid},
         "doi": {"label": "DOI", "validator": idutils.is_doi},
@@ -32,7 +33,7 @@ def test_valid_identifiers():
         ]
     }
 
-    assert TestSchema().load(valid_identifiers) == valid_identifiers
+    assert SchemaTest().load(valid_identifiers) == valid_identifiers
 
 
 def test_invalid_duplicate_identifiers():
@@ -60,6 +61,6 @@ def test_invalid_duplicate_identifiers():
 
     for case in duplicate_identifiers:
         with pytest.raises(ValidationError) as e:
-            TestSchema().load(case)
+            SchemaTest().load(case)
         errors = e.value.normalized_messages()
         assert errors == {"identifiers": ["Only one identifier per scheme is allowed."]}
