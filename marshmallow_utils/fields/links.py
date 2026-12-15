@@ -20,9 +20,10 @@ class Links(fields.Field):
 
     def _serialize(self, value, attr, obj, *args, **kwargs):
         """Dump the field by using the contextual schema."""
-        factory = self.context.get("links_factory")
-        namespace = self.context.get("links_namespace")
-        schema = factory.get_schema(namespace, self.context) if factory else None
+        factory = context_schema.get().get("links_factory", None)
+        namespace = context_schema.get().get("links_namespace", None)
+        schema = factory.get_schema(namespace) if factory else None
+
         if schema:
             return schema.dump(obj)
         else:
@@ -54,27 +55,10 @@ class Link(fields.Field):
 
     def _serialize(self, value, attr, obj, *args, **kwargs):
         """Dump the link by using the context."""
-        if "links_factory" in self.context:
-            warn(
-                "Using self.context for links_factory is deprecated. Use marshmallow_utils.context:context_schema for it.",
-                DeprecationWarning,
-            )
-            factory = self.context.get("links_factory")
-        else:
-            factory = context_schema.get()["links_factory"]
-
-        if "field_permission_check" in self.context:
-            warn(
-                "Using self.context for field_permission_check is deprecated. Use marshmallow_utils.context:context_schema for it.",
-                DeprecationWarning,
-            )
-            field_permission_check = self.context.get("field_permission_check")
-        else:
-            try:
-                field_permission_check = context_schema.get()["field_permission_check"]
-            except LookupError:
-                field_permission_check = False
-
+        factory = context_schema.get()["links_factory"]
+        field_permission_check = context_schema.get().get(
+            "field_permission_check", False
+        )
         if field_permission_check and self.permission:
             if not field_permission_check(self.permission):
                 return missing

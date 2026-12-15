@@ -1,4 +1,5 @@
 # SPDX-FileCopyrightText: 2021 CERN.
+# SPDX-FileCopyrightText: 2026 Graz University of Technology.
 # SPDX-License-Identifier: MIT
 
 """Persistent identifier Schema with automatic scheme detection.
@@ -45,7 +46,7 @@ class IdentifierSchema(Schema):
 
         return None
 
-    @pre_load(pass_many=False)
+    @pre_load(pass_collection=False)
     def load_scheme(self, data, **kwargs):
         """Loads the scheme of the identifier."""
         # If no identifier provided, proceed to validation

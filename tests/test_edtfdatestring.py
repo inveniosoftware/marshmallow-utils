@@ -1,4 +1,5 @@
 # SPDX-FileCopyrightText: 2020 CERN.
+# SPDX-FileCopyrightText: 2026 Graz University of Technology.
 # SPDX-License-Identifier: MIT
 
 """Test the localization of EDTF string."""
@@ -13,38 +14,38 @@ from marshmallow_utils.fields import (
 )
 
 
-class TestSchemaDate(Schema):
+class SchemaDateTest(Schema):
     date = EDTFDateString()
 
 
-class TestSchemaDateTime(Schema):
+class SchemaDateTimeTest(Schema):
     datetime = EDTFDateTimeString()
 
 
-class TestSchemaLVL2Date(Schema):
+class SchemaLVL2DateTest(Schema):
     date = EDTFLevel2DateString()
 
 
 def test_dump_date():
-    assert TestSchemaDate().dump({"date": "2020-09/2020-10"}) == {
+    assert SchemaDateTest().dump({"date": "2020-09/2020-10"}) == {
         "date": "2020-09/2020-10",
     }
 
 
 def test_dump_lvl2_date():
-    assert TestSchemaDate().dump({"date": "2020-09-XX/2020-10-XX"}) == {
+    assert SchemaDateTest().dump({"date": "2020-09-XX/2020-10-XX"}) == {
         "date": "2020-09-XX/2020-10-XX",
     }
 
 
 def test_dump_datetime():
-    assert TestSchemaDateTime().dump({"datetime": "2020-01-01T10:00:00"}) == {
+    assert SchemaDateTimeTest().dump({"datetime": "2020-01-01T10:00:00"}) == {
         "datetime": "2020-01-01T10:00:00",
     }
 
 
 def test_load_date():
-    s = TestSchemaDate()
+    s = SchemaDateTest()
     assert s.load({"date": "2020-09/2020-10"})
     assert s.load({"date": "2020-01-01"})
     # Invalid
@@ -56,7 +57,7 @@ def test_load_date():
 
 
 def test_load_lvl2date():
-    s = TestSchemaLVL2Date()
+    s = SchemaLVL2DateTest()
     assert s.load({"date": "2020?"})
     assert s.load({"date": "2020-01-01"})
     assert s.load({"date": "2004-06-~01/2004-06-~20"})
@@ -64,7 +65,7 @@ def test_load_lvl2date():
 
 
 def test_load_datetime():
-    s = TestSchemaDateTime()
+    s = SchemaDateTimeTest()
     assert s.load({"datetime": "2020-01-01T10:00:00"})
     # Invalid interval
     pytest.raises(

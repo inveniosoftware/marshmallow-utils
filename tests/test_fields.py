@@ -1,5 +1,6 @@
 # SPDX-FileCopyrightText: 2016-2021 CERN.
 # SPDX-FileCopyrightText: 2021 Northwestern University.
+# SPDX-FileCopyrightText: 2026 Graz University of Technology.
 # SPDX-License-Identifier: MIT
 
 """Test the marshmallow fields."""
@@ -10,6 +11,7 @@ import pytest
 from marshmallow import EXCLUDE, Schema, ValidationError, missing
 
 from marshmallow_utils import fields
+from marshmallow_utils.context import context_schema
 
 
 def test_trimmed():
@@ -103,11 +105,11 @@ def test_tzdatetime():
 def test_generated():
     """Test fields.generated fields."""
 
-    def serialize_func(obj, ctx):
-        return ctx.get("func-foo", obj.get("func-bar", missing))
+    def serialize_func(obj):
+        return context_schema.get().get("func-foo", obj.get("func-bar", missing))
 
-    def deserialize_func(value, ctx, data):
-        return ctx.get("func-foo", data.get("func-bar", missing))
+    def deserialize_func(value, data):
+        return context_schema.get().get("func-foo", data.get("func-bar", missing))
 
     class GeneratedFieldsSchema(Schema):
         """Test schema."""
@@ -125,16 +127,15 @@ def test_generated():
         gen_method = fields.GenMethod(
             serialize="_serialize_gen_method",
             deserialize="_deserialize_gen_method",
-            missing="raises-warning",
         )
 
         def _serialize_gen_method(self, obj):
             # "meth-foo" from context or "meth-bar" from the object
-            return self.context.get("meth-foo", obj.get("meth-bar", missing))
+            return context_schema.get().get("meth-foo", obj.get("meth-bar", missing))
 
         def _deserialize_gen_method(self, value, data):
             # "meth-foo" from context or "meth-bar" from the data
-            return self.context.get("meth-foo", data.get("meth-bar", missing))
+            return context_schema.get().get("meth-foo", data.get("meth-bar", missing))
 
     ctx = {
         "func-foo": "ctx-func-value",
@@ -148,20 +149,23 @@ def test_generated():
     }
 
     # No context, no data
+    context_schema.set({})
     assert GeneratedFieldsSchema().load({}) == {}
     assert GeneratedFieldsSchema().dump({}) == {}
 
     # Only context
-    assert GeneratedFieldsSchema(context=ctx).load({}) == {
+    context_schema.set(ctx)
+    assert GeneratedFieldsSchema().load({}) == {
         "gen_function": "ctx-func-value",
         "gen_method": "ctx-meth-value",
     }
-    assert GeneratedFieldsSchema(context=ctx).dump({}) == {
+    assert GeneratedFieldsSchema().dump({}) == {
         "gen_function": "ctx-func-value",
         "gen_method": "ctx-meth-value",
     }
 
     # Only data
+    context_schema.set({})
     assert GeneratedFieldsSchema().load(data) == {
         "gen_function": "data-func-value",
         "gen_method": "data-meth-value",
@@ -172,11 +176,12 @@ def test_generated():
     }
 
     # Context and data
-    assert GeneratedFieldsSchema(context=ctx).load(data) == {
+    context_schema.set(ctx)
+    assert GeneratedFieldsSchema().load(data) == {
         "gen_function": "ctx-func-value",
         "gen_method": "ctx-meth-value",
     }
-    assert GeneratedFieldsSchema(context=ctx).dump(data) == {
+    assert GeneratedFieldsSchema().dump(data) == {
         "gen_function": "ctx-func-value",
         "gen_method": "ctx-meth-value",
     }

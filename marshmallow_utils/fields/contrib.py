@@ -1,4 +1,5 @@
 # SPDX-FileCopyrightText: 2018-2019 CERN.
+# SPDX-FileCopyrightText: 2026 Graz University of Technology.
 # SPDX-License-Identifier: MIT
 
 """Contributed Marshmallow fields."""
@@ -66,10 +67,8 @@ class Function(fields.Function):
 
     def _call_or_raise(self, func, value, attr, data=None):
         func_args_len = len(_get_func_args(func))
-        if func_args_len > 2:
-            return func(value, self.parent.context, data)
-        elif func_args_len > 1:
-            return func(value, self.parent.context)
+        if func_args_len > 1:
+            return func(value, data)
         else:
             return func(value)
 

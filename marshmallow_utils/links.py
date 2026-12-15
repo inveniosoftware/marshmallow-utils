@@ -1,5 +1,6 @@
 # SPDX-FileCopyrightText: 2020 CERN.
 # SPDX-FileCopyrightText: 2020 Northwestern University.
+# SPDX-FileCopyrightText: 2026 Graz University of Technology.
 # SPDX-License-Identifier: MIT
 
 """Link store and field for generating links."""
@@ -53,11 +54,11 @@ class LinksFactory:
         self._host = host
         self._config = config or {}
 
-    def get_schema(self, namespace, context):
+    def get_schema(self, namespace):
         """Get the schema for a given namespace."""
         schema = self._config.get(namespace)
         if schema:
-            return schema(context=context or {})
+            return schema()
         return schema
 
     @property
